@@ -1,0 +1,54 @@
+// Use an isolated browser profile. Advance by game ticks for reproducible
+// stills even on machines where WebGL runs on the CPU.
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');
+await p.evaluate(()=>{
+    const g=app.game;
+    g.player.p=[0,.07,10.12];g.player.v=O.slice();g.player.pitch=.08;g.player.yaw=0;
+    g.tick=()=>{};
+    window.stepBattle=n=>{for(let i=0;i<n;i++)CityGame.prototype.tick.call(g,1/90)};
+    stepBattle(3);
+    app.ui.queued.length=0;app.ui.bannerTime=-10;app.ui.lastToast=-.3;
+    g.opts.resolution=1;g.opts.autoResolution=false;
+});
+assert.equal(await evaljs('app.game.near?.kind'),'bell');
+await snap('bell',240);
+await key('i');
+await p.waitForFunction(()=>app.screen==='guide'&&app.guide.page===6&&$('guide').getAttribute('aria-busy')==='false');
+await key('e');assert.equal(await evaljs('!!app.game.boss'),false);
+await key('i');await waitScreen('active');
+await key('e');
+assert(await evaljs('app.game.boss?.move==="wake"'));
+await p.evaluate(()=>{
+    const g=app.game;
+    g.player.p=[0,.05,19.34];g.player.pitch=.322;
+    g.player.invulnerable=60;stepBattle(255);
+});
+await snap('keeper',280);
+assert.equal(await evaljs('app.game.boss?.move'),'fan');
+assert(await evaljs('!$("keeper").hidden && $("foe").hidden'));
+await p.evaluate(()=>stepBattle(236));await snap('sweep',180);
+assert.equal(await evaljs('app.game.boss?.move'),'sweep');
+await p.evaluate(()=>stepBattle(327));await snap('toll',180);
+assert.equal(await evaljs('app.game.boss?.move'),'toll');
+assert(await evaljs('!$("hazard").hidden'));
+await p.evaluate(()=>{
+    const g=app.game;
+    g.strike(g.boss,g.boss.max*.54,0);stepBattle(252);
+});
+await snap('midnight',200);
+assert.equal(await evaljs('app.game.boss?.act'),2);
+await p.evaluate(()=>stepBattle(112));await snap('tide',220);
+assert.equal(await evaljs('app.game.boss?.move'),'tide');
+await p.evaluate(()=>{
+    const g=app.game;g.strike(g.boss,9999,0);stepBattle(47);
+});
+await snap('defeat',200);
+await p.evaluate(()=>stepBattle(93));
+assert(await evaljs('!app.game.boss && !app.game.fallen && $("keeper").hidden && app.game.slain.has(KEEPER_ID)'));
+await p.evaluate(()=>{
+    const g=app.game;
+    g.player.p=[0,0,27];g.player.pitch=.346;
+    g.enemies=[SHUTTLE,LANTERN,SCRIBE].map((kind,i)=>makeFoe('view'+i,kind,[(i-1)*11.6,9.7,4],1));
+    g.items=[];g.clean=true;stepBattle(1);
+});
+await snap('trio',180);

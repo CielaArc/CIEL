@@ -1,0 +1,33 @@
+// Freeze the simulation at a real animation pose, then let TAA settle.
+await click('tower');await waitScreen('active');
+const setup=async(level,order,hands,blade,range=10)=>{
+    await p.evaluate(({level,order,hands,blade,range})=>{
+        app.climb({...newAscent(1709),level,boons:[0,1,2,3,4,5,6].slice(0,level-1)});
+        app.o.hands=hands;app.o.autoResolution=false;app.o.resolution=1;
+        const g=app.game;
+        g.season=0;g.wield(blade);
+        for(let j=0;j<60;j++)g.tick(1/90);
+        const a=g.enemies.find(x=>order?x.order===order:!x.order);
+        const pos=g.player.p;
+        a.pos=[0,a.pos[1],pos[2]-range];a.base=a.pos.slice();g.enemies=[a];
+        if(order){a.cool=0;g.chant(a,.02,g.eye,false);a.ringing=.65}
+        if(!order)settleGel(a,0);
+        g.player.pitch=order?.135:.026;g.dir=g.sight;
+        g.focus();g.track();app.ui.bannerTime=-8;
+        g.tick=()=>{};
+    },{level,order,hands,blade,range});
+};
+await setup(1,'choir',1,1,9.5);await snap('ivory-choir',570);
+await setup(6,'vesper',2,2,10);await snap('ivory-monk',570);
+await setup(1,null,1,0,8.5);await snap('ivory-gel',520);
+for(const k of [1,2]){
+    await setup(1,'choir',k,k,7.65);
+    for(let i=0;i<5;i++){
+        await p.evaluate(({k,i})=>{
+            const g=app.game;
+            if(i===0)g.startSwing(false);
+            const a=g.swing;a.age=a.duration*[.06,a.beat-.14,a.beat,a.beat+.14,.91][i];
+        },{k,i});
+        await snap('attack-'+k+'-'+i,146);
+    }
+}

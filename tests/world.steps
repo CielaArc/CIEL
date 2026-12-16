@@ -1,0 +1,9 @@
+await click('storage');
+await p.locator('#importFile').setInputFiles('build/test-save.json');await wait(390);await click('restore');
+await waitScreen('home');await key('Enter');await waitScreen('active');
+console.log(await evaljs('[app.game.s.notes,app.screen]'));
+await key('p');await click('home');await click('new');await p.fill('#seedText','390132');await key('Enter');
+console.log(await evaljs('[app.screen,document.activeElement.id,app.game.s.seed,app.running,app.cine.running]'));
+await waitScreen('cinema');await key('Space');console.log(await evaljs('[app.screen,document.activeElement.id,app.game.s.seed,app.running,app.cine.running]'));await waitScreen('active');await wait(712);
+console.log('new seed',await evaljs('[app.game.s.seed, W.currentSeed(), app.game.player.p]'));
+assert(await evaljs('app.game.s.seed===390132&&app.game.s.notes.length===0&&app.game.player.ground'));

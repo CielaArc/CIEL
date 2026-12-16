@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>隙城 · CIEL</title>
+<meta name="description" content="一座由空处筑成的城。第一人称、可破坏的三维自由探索 RPG。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1115">
+<link rel="icon" href="@asset(icon.svg)">
+<style>@style</style>
+</head>
+<body>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="crest" viewBox="0 0 100 116">
+ <g fill="none" stroke="currentColor" stroke-width="1.6">
+  <path d="M50 1 65 58 50 115 35 58ZM50 10v94M4 58h92M50 17 9 58l41 41 41-41Z"/>
+  <circle cx="50" cy="58" r="34"/><circle cx="50" cy="58" r="29" stroke-dasharray="1 4.064" stroke-width="4"/>
+  <circle cx="50" cy="58" r="22"/><path d="m50 39 10.8 19L50 77 39.2 58Z" fill="#10181b" stroke-width="2"/>
+  <path d="m50 50 4.6 8-4.6 8-4.6-8Z" fill="currentColor"/></g>
+</symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM15.5 8c2.3 2.3 2.3 5.7 0 8M18.6 5c4 4 4 10 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="less" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m-6 12v-6h6M9 21v-6H3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16m0-16L4 20"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="M9 4 2 12l7 8M3 12h18"/></symbol>
+<symbol id="caret" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+<symbol id="folio" viewBox="0 0 24 24"><path d="M4 4h15v16H4zm3 0v16m6-13 3 5-3 5-3-5Z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="m12 1 9 11-9 11-9-11Z M1 12h22m-11-5 4 5-4 5-4-5Z"/></symbol>
+<symbol id="anchor" viewBox="0 0 24 24"><path d="M12 1v22M6 7l6-6 6 6M3 9l9 9 9-9M3 14l9 9 9-9"/></symbol>
+<symbol id="resonance" viewBox="0 0 24 24"><path d="m12 1 4 11-4 11-4-11Zm-11 11h22"/><circle cx="12" cy="12" r="8.3"/></symbol>
+<symbol id="locked" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 1 1 10 0v3M5 11h14v10H5zm7 4v3"/></symbol>
+<symbol id="piece" viewBox="0 0 24 24"><path d="M12 1 19 8l-7 15L5 8Zm0 0v22M5 8h14"/></symbol>
+<symbol id="geo" viewBox="0 0 24 24"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11ZM2 6.5 12 12l10-5.5M12 12v11M2 17.5l10-5.5 10 5.5M12 1v11"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14M12 1.5V10"/></symbol>
+<symbol id="skipMark" viewBox="0 0 32 24"><path d="m2 4 11 8L2 20Zm13 0 11 8-11 8ZM30 3v18"/></symbol>
+<symbol id="oculus" viewBox="0 0 40 30"><path d="M1 15Q20-2 39 15Q20 32 1 15ZM5 10Q20-3 35 10M5 20q15 12 30 0M20 1v4m0 20v4M10 3l2 3m16 0 2-3"/><circle cx="20" cy="15" r="7"/><path d="M20 10 22.8 15 20 20 17.2 15Z" fill="currentColor"/></symbol>
+<symbol id="divider" viewBox="0 0 260 18">
+ <path d="M0 9h99l11-3 12 3-12 3-11-3m161 0h-99l-11 3-12-3 12-3 11 3M130 1l4 8-4 8-4-8Z" fill="none" stroke="currentColor"/>
+ <path d="M130 4l2 5-2 5-2-5ZM83 6l3 3-3 3-3-3Zm94 0 3 3-3 3-3-3Z" fill="currentColor"/>
+</symbol>
+</defs>
+</svg>
+<canvas id="game" tabindex="-1" aria-label="隙城三维世界"></canvas>
+<div id="loading"><div class="watcher"></div><span id="loadText">CIEL</span></div>
+<main id="home" class="screen" hidden>
+ <div class="homeShade"></div>
+ <div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="homeBody">
+  <div class="wordmark">
+   <div class="watcher"></div>
+   <h1>隙城</h1>
+   <div class="romanLogo"><i></i><span>CIEL</span><i></i></div>
+  </div>
+  <nav id="homeMenu" class="menu" aria-label="主菜单"></nav>
+  <div class="moons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+ <div id="utility"><button data-act="mute" class="iconButton" aria-label="切换声音"><svg class="ic"><use href="#sound"/></svg></button><i></i><button data-act="full" class="iconButton" aria-label="切换全屏"><svg class="ic"><use href="#full"/></svg></button></div>
+</main>
+<section id="cinema" class="screen" hidden>
+ <div class="filmSheet">
+  <div id="plateNo"></div>
+  <div class="plateview"><canvas id="movie"></canvas></div>
+  <div id="cineline"></div>
+  <nav id="galleryChapters" aria-label="画集" hidden>
+   <button data-act="chapter0">深城</button><button data-act="chapter6">拓片</button><button data-act="chapter24">天体</button><button data-act="chapter30">海与墙</button><button data-act="chapter39">余梦</button>
+  </nav>
+  <div id="galleryTools" hidden>
+   <button data-act="previous" aria-label="上一幅">‹</button>
+   <span id="galleryCount"></span>
+   <button data-act="following" aria-label="下一幅">›</button>
+   <i></i><button data-act="runPrint" id="plateRun">连播</button>
+   <button data-act="rawPrint" id="plateRaw">原幅</button>
+   <button data-act="detailOut" aria-label="缩小">−</button><button data-act="detailIn" aria-label="放大">＋</button>
+  </div>
+  <button id="cineGuide" data-act="help" aria-label="操作图解" hidden><svg class="ic"><use href="#folio"/></svg><span>操作图解</span></button>
+  <button id="cineSkip" data-act="skip" aria-label="跳过"><svg class="ic"><use href="#skipMark"/></svg></button>
+  <div class="engravedRule"><div id="cineprogress"></div></div>
+ </div>
+</section>
+<section id="hud" class="screen" hidden>
+ <canvas id="marks"></canvas>
+ <div id="compass"><canvas id="dial"></canvas><i></i></div>
+ <div id="place"><svg class="ic"><use href="#oculus"/></svg><span id="placeName"></span><em id="altitude"></em></div>
+ <div id="spireTask" hidden></div>
+ <div id="vitals">
+  <div class="medallion rank"><b id="level"></b><b id="upDot" hidden></b></div>
+  <div class="bars">
+   <div class="health"><span id="hpNum"></span><small id="hpMax"></small><span id="gain"></span></div>
+   <div class="bar"><div id="hpBar"></div></div>
+   <div class="bar en"><div id="enBar"></div></div>
+   <div class="bar xp"><div id="xpBar"></div></div>
+  </div>
+ </div>
+ <div id="weapon"><div class="wepText"><span id="wepName"></span><small id="wepDesc"></small></div><div id="wepIcon" class="medallion"></div></div>
+ <div id="cross"><b></b><i></i><i></i><i></i><i></i></div>
+ <div id="foe" hidden><span id="foeName"></span><div><i id="foeBar"></i></div></div>
+ <div id="keeper" hidden>
+  <strong id="keeperName"></strong>
+  <div class="movement"><i id="keeperHp"></i></div>
+  <span id="moveName"></span><small id="moveHint"></small>
+  <div class="countdown"><i id="moveTime"></i></div>
+ </div>
+ <div id="hazard" hidden></div>
+ <div id="interact" hidden></div>
+ <div id="areaBanner"><em></em><strong></strong><small></small></div>
+ <div id="toast" role="status" hidden><em></em><strong></strong><div></div></div>
+ <div id="saving" aria-label="已保存" hidden><svg class="ic"><use href="#crest"/></svg></div>
+ <div id="recalling" hidden>归 返<div><i></i></div></div>
+ <div id="travelMsg" hidden></div>
+</section>
+<div id="mouseHint" hidden aria-label="切换鼠标视角"><svg class="ic"><use href="#mouse"/></svg></div>
+<div id="touch" hidden>
+ <div id="stick"><i></i></div>
+ <button data-input="use">交互</button><button data-input="fire">施放</button>
+ <button data-input="pull">牵引</button><button data-input="jump">跃</button>
+ <button data-input="swap">切换</button><button data-input="scan">扫描</button>
+ <button data-input="burst">共振</button><button data-input="recall">归返</button>
+ <button data-input="lamp">照明</button><button data-input="mend">复原</button>
+ <button data-input="turn" hidden>倒转</button><button data-input="bag">行囊</button><button data-input="pause">Ⅱ</button>
+</div>
+<section id="pause" class="screen shadow" hidden>
+ <div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="pauseBody"><div class="watcher"></div><h2>暂停</h2><nav id="pauseMenu" class="menu" aria-label="暂停菜单"></nav>
+  <div class="pauseFoot" id="pauseDetail"></div></div>
+</section>
+<section id="modal" class="screen shadow" hidden><div class="panelCover"><div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="panelSheet" role="dialog" aria-modal="true" aria-labelledby="panelName"><button class="iconButton corner" data-act="back" aria-label="关闭"><svg class="ic"><use href="#close"/></svg></button><div id="panel"></div></div></div></section>
+<section id="guide" class="screen" role="dialog" aria-modal="true" aria-labelledby="guideName" hidden>
+ <div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div id="guideBody">
+  <header class="guideBar">
+   <h2 id="guideName"><svg class="ic" aria-hidden="true"><use href="#oculus"/></svg>行旅图解</h2>
+   <div class="guideRuler"></div>
+   <button data-act="prologue">观看序幕</button>
+   <button data-act="allKeys">键位总览</button>
+   <button data-act="back" id="guideExit"><svg class="ic" aria-hidden="true"><use href="#return"/></svg>返回</button>
+  </header>
+  <div id="guideSpread">
+   <figure>
+    <div id="guideFrame">
+     <div id="guideArt"></div>
+     <svg id="guideTrace" viewBox="0 0 1600 1000" aria-hidden="true">
+      <g id="traceInk"><path id="tracePath" pathLength="1"/>
+       <g id="traceSeal">
+        <circle r="54" stroke-dasharray="1 11.12" stroke-width="9"/><circle r="44" stroke-width="2.6"/>
+        <path d="M0-82V-35M82 0H35M0 82V35M-82 0H-35M0-27L9 0 0 27-9 0Z" stroke-width="4"/>
+       </g>
+      </g>
+     </svg>
+     <button id="guideFull" data-act="guideFull" aria-label="放大图版"><svg class="ic"><use href="#full"/></svg></button>
+    </div>
+    <figcaption id="guideLine" aria-live="polite"></figcaption>
+   </figure>
+   <article id="guidePage">
+    <div id="guideNumber"></div>
+    <h3 id="guideTitle" aria-live="polite"></h3>
+    <svg class="ic guideRule" aria-hidden="true"><use href="#divider"/></svg>
+    <div id="guideMoves" aria-label="试按键位"></div>
+   </article>
+  </div>
+  <nav id="guidePages" aria-label="图解目录">
+   <button data-act="guidePrev" aria-label="上一幅"><svg class="ic"><use href="#caret"/></svg><span>上一幅</span></button>
+   <div id="guideIndex"></div>
+   <button data-act="guideNext" aria-label="下一幅"><span>下一幅</span><svg class="ic"><use href="#caret"/></svg></button>
+  </nav>
+ </div>
+</section>
+<section id="journal" class="screen" hidden>
+ <div id="book">
+  <div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header class="bookTop"><div class="bookMark watcher"></div><nav id="pages" aria-label="行囊"></nav>
+   <div id="levelTop"></div><button class="iconButton" data-act="back" aria-label="关闭行囊"><svg class="ic"><use href="#close"/></svg></button>
+  </header>
+  <div id="bookContent"></div>
+ </div>
+</section>
+<section id="record" class="screen" hidden>
+ <div id="proof"><canvas id="recordArt"></canvas></div>
+ <div id="recordPaper">
+  <div class="borderLeaf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="leaf"><small id="recordIndex"></small><h2 id="recordTitle"></h2><i class="rule"></i><p id="recordBody"></p><div id="recordSource"></div>
+   <button data-act="back" class="lineButton" id="closeRecord"></button>
+  </div>
+ </div>
+</section>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+<div id="archiveBusy" role="status" hidden>正在保存城市，请稍候</div>
+<div id="alert" role="status" hidden></div>
+<noscript>此游戏需要启用 JavaScript 和 WebGL 2。</noscript>
+<script>@script</script>
+</body>
+</html>

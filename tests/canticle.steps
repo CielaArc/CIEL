@@ -1,0 +1,64 @@
+p.setDefaultTimeout(16000);
+const touch=await evaljs('app.touch');
+const choose=act=>p.locator('[data-act="'+act+'"]:visible').first()[touch?'tap':'click']();
+const use=async()=>touch?p.locator('#interact').tap():key('e');
+const mount=async level=>{
+    await evaljs('app.climb({...newAscent(1709),level:'+level+',boons:[0,1,2,3,4,5,6].slice(0,'+(level-1)+')})');
+    await waitScreen('active');
+};
+await choose('settings');await p.locator('#set-hands').selectOption("1");
+await choose('back');await waitScreen('home');
+await p.reload();await waitScreen('home');await p.waitForFunction(()=>$('loading').hidden);
+assert.equal(await evaljs('app.o.hands'),1);
+await choose('tower');await waitScreen('active');
+await mount(1);
+const tap=k=>p.locator('[data-input="'+k+'"]').tap();
+if(touch){await tap('swap');await tap('swap')}else await key('z');
+await wait(502);assert.equal(await evaljs('app.game.blade'),1);
+await snap('canto-cross',700);
+if(touch)await tap('burst');else await key('q');
+await p.waitForFunction(()=>app.game.timer.echo>0);
+if(touch)await tap('swap');else await key('c');
+assert.equal(await evaljs('app.game.blade'),2);
+await evaljs('app.o.hands=2');
+await snap('canto-saber',700);
+if(touch)await tap('fire');else await key('x');
+await p.waitForFunction(()=>app.game.swing);
+if(touch)await tap('swap');else await key('1');
+assert.equal(await evaljs('app.game.blade'),0);
+await snap('canto-leather',350);
+await evaljs('app.o.hands=1');
+await snap('canto-linen',312);
+for(const f of [2,5,7]){
+    await mount(f);
+    await p.evaluate(()=>{
+        const g=app.game;g.unseal();g.player.p=[0,.02,g.exit[2]];g.player.v=O.slice();
+    });
+    await p.waitForFunction(()=>!!app.game.near);
+    await use();await waitScreen('modal');await snap('canto-'+f,282);
+    await choose('ink1');await choose('inkUndo');
+    await choose('inkHint');await choose('inkHint');
+    if(f===2){
+        await snap('canto-note',80);
+        if(touch)await choose('back');else await key('Escape');
+        await waitScreen('active');await use();await waitScreen('modal');
+        assert.equal(await evaljs('app.game.riddle.hint'),2);
+    }
+    for(let stage=0;stage<(f===7?3:2);stage++){
+        if(stage===1)await snap('canto-'+f+'b',180);
+        if(stage===2)await snap('canto-wheel',200);
+        const seq=await evaljs('app.game.riddle.sequence.map(id=>1+app.game.riddle.tiles.indexOf(id))');
+        if(!stage&&f===2){
+            for(const j of seq.slice().reverse())await choose('ink'+j);
+            await choose('inkSeal');assert.equal(await evaljs('app.game.riddle.errors'),1);
+        }
+        for(const j of seq){
+            if(touch)await choose('ink'+j);else await key(String(j));
+        }
+        if(touch)await choose('inkSeal');else await key('Enter');
+    }
+    await waitScreen('active');assert(await evaljs('app.game.inscribed'));
+    await use();await waitScreen('modal');assert(await evaljs('app.game.choosing'));
+    await choose('back');await waitScreen('active');
+}
+console.log('Cantos, notes, retry, melee and gloves passed.');

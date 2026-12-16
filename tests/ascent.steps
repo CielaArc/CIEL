@@ -1,0 +1,68 @@
+// Edge integration: first-person HUD, movement, lift, input, draft and resume.
+p.setDefaultTimeout(18000);
+const touch=await evaljs('app.touch');
+const act=async name=>touch?p.locator('[data-act="'+name+'"]:visible').first().tap():click(name);
+const use=async()=>touch?p.locator('#interact').tap():key('e');
+const waitFloor=async n=>p.waitForFunction(n=>app.screen==='active'&&app.game.level===n&&!app.game.travel,n);
+const before=await evaljs('localStorage.getItem(SAVE_KEY)');
+await snap('ivory-title');await act('tower');await waitScreen('active');await snap('ivory-entry',798);
+const enabled=await evaljs('app.game instanceof Ascent');assert(enabled);
+if(touch){await p.locator('[data-input="pause"]').tap();await act('help')}else await key('i');
+await p.waitForFunction(()=>app.screen==='guide'&&app.guide.page===7&&$('guide').getAttribute('aria-busy')==='false');
+const checkpoint=await evaljs('[app.game.s.time,app.game.level,app.game.tower.boons.length]');
+await p.locator('[data-rehearse="1"]').click();
+await key('2');await key('m');
+assert.deepEqual(await evaljs('[app.game.s.time,app.game.level,app.game.tower.boons.length]'),checkpoint);
+await act('back');if(touch)await act('resume');await waitScreen('active');
+if(!touch){
+    await p.keyboard.down('w');await p.keyboard.down('Shift');
+    await p.waitForFunction(()=>!!app.game.near);
+    await p.keyboard.up('w');await p.keyboard.up('Shift');
+}else{
+    const r=await p.locator('#stick').boundingBox(),dev=await ctx.newCDPSession(p);
+    const drag=(type,dy)=>dev.send('Input.dispatchTouchEvent',{type,touchPoints:dy===null?[]:[
+        {id:1,x:r.x+r.width/2,y:r.y+r.height/2+dy}
+    ]});
+    await drag('touchStart',0);await drag('touchMove',-40);
+    await p.waitForFunction(()=>!!app.game.near);
+    await drag('touchEnd',null);
+}
+await snap('ivory-prompt',310);await use();await snap('ivory-lift',583);await waitFloor(1);
+await snap('ivory-1',366);
+if(touch)await p.locator('[data-input=bag]').tap();else await key('Tab');
+await waitScreen('modal');await snap('ivory-log');
+if(touch)await act('back');else await key('Tab');
+await waitScreen('active');
+const finishWave=()=>evaljs('app.game.living.forEach(a=>app.game.strike(a,12000,0))');
+await finishWave();await p.waitForFunction(()=>app.game.ready);
+await evaljs('app.game.player.p=[0,.04,app.game.exit[2]]');await p.waitForFunction(()=>!!app.game.near);
+await use();await waitScreen('modal');await snap('ivory-draft');
+const selection=await evaljs('app.game.offers[1]');
+if(touch)await act('grace1');else await key('2');
+await waitFloor(2);assert.equal(await evaljs('app.game.tower.boons[0]'),selection);
+await snap('ivory-2',602);
+if(touch)await p.locator('[data-input=pause]').tap();else await key('p');
+await waitScreen('pause');await act('home');await waitScreen('home');
+assert.equal(await evaljs('localStorage.getItem(SAVE_KEY)'),before);
+await p.reload();await waitScreen('home');await act('tower');await waitScreen('modal');await snap('ivory-continue');
+await act('continueTower');await waitFloor(2);
+assert.equal(await evaljs('app.game.tower.boons[0]'),selection);
+if(!touch){
+    for(let level=3;level<=8;level++){
+        await evaljs('app.climb({...newAscent(1709),level:'+level+',boons:[0,1,2,3,4,5,6].slice(0,'+(level-1)+')})');
+        await waitFloor(level);await snap('ivory-'+level,450);
+    }
+    await finishWave();await p.waitForFunction(()=>app.game.ready);
+    await evaljs('app.game.player.p=[0,.07,app.game.exit[2]]');await p.waitForFunction(()=>!!app.game.near);
+    await use();await waitScreen('modal');await snap('ivory-end');
+    await act('retryTower');await waitFloor(0);
+    assert.equal(await evaljs('app.game.tower.seed'),1709);
+    await evaljs('app.game.player.p=[0,.08,684]');await p.waitForFunction(()=>!!app.game.near);
+    await use();await waitFloor(1);
+    await evaljs('app.game.player.invulnerable=0;app.game.hitPlayer(500)');
+    await waitScreen('modal');assert.equal(await evaljs('app.game.ended'),'lost');
+    await act('home');await waitScreen('home');
+    await act('start');await waitScreen('cinema');await key('Space');await waitScreen('active');
+    assert.equal(await evaljs('W.isSea()'),0);assert(await evaljs('W.blockCount()>30000'));
+}
+console.log('Ascent UI passed.');

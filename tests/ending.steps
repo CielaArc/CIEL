@@ -1,0 +1,19 @@
+// Consume a real progression-test save. No archive flags are injected here.
+await click('storage');
+await p.locator('#importFile').setInputFiles('build/collected.json');
+await p.waitForSelector('[data-act="restore"]');await click('restore');
+await click('start');await waitScreen('active');
+assert(await evaljs('app.game.s.notes.length===18&&app.game.s.gear.length===24&&app.game.s.answers.every(a=>a!==-1)'));
+await key('Tab');await click('tab3');
+assert.equal(await p.locator('.records button:not([disabled])').count(),18);
+await click('epilogue');await waitScreen('cinema');
+for(let j=0;j<5;j++){
+    await p.waitForFunction(n=>app.cine.index===n&&app.cine.t>1.29,j,{timeout:9300});
+    await snap('92-last'+j,160);
+}
+await p.waitForFunction(()=>app.screen==='journal',null,{timeout:8500});
+await key('Tab');await waitScreen('active');
+let t=await evaljs('app.game.t');
+await p.keyboard.down('d');await wait(333);await p.keyboard.up('d');
+assert(await evaljs('app.game.t')>t);
+console.log('Five-part optional ending and continued exploration through the full game passed.');

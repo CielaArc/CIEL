@@ -1,0 +1,23 @@
+p.setDefaultTimeout(14300);
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');await wait(607);
+await p.keyboard.down('w');await wait(600);await p.keyboard.up('w');await wait(447);
+await key('p');await waitScreen('pause');
+const start=await evaljs('app.game.player.p.slice()');
+await click('tower');await waitScreen('active');assert(await evaljs('app.game instanceof Ascent'));
+const prior=await evaljs('localStorage.getItem(SAVE_KEY)');
+await evaljs('app.game.player.p=[0,.02,684]');await p.waitForFunction(()=>app.game.near);
+await key('e');await p.waitForFunction(()=>app.game.level===1&&!app.game.travel);
+await key('p');await waitScreen('pause');await click('home');await waitScreen('home');
+assert.equal(await evaljs('localStorage.getItem(SAVE_KEY)'),prior);
+await click('start');await waitScreen('active');
+const resume=await evaljs('app.game.player.p');assert(Math.abs(start[2]-resume[2])<.14);
+await key('p');await click('tower');await waitScreen('modal');await click('continueTower');await waitScreen('active');
+assert.equal(await evaljs('app.game.level'),1);
+for(let quality=0;quality<3;quality++){
+    for(let form=0;form<3;form++){
+        await evaljs('Object.assign(app.o,{form:'+form+',quality:'+quality+'});app.climb({...newAscent(1709),level:8,boons:[0,1,2,3,4,5,6]})');
+        await snap('keeper'+form+'-'+quality,352);
+        assert(await evaljs('app.game.boss.hp===3300'));
+    }
+}
+console.log('Tower from live exploration, return, resume, all three forms at all quality levels passed.');

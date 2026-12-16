@@ -1,0 +1,64 @@
+// Both oceans are real depth-writing surfaces. The distant one fades into the
+// light of the sky, the local one reflects a second view of the city.
+in vec2 vUv;
+out vec4 color;
+uniform sampler2D uReflectionMap,uTex;
+uniform float uHasMirror,uStep;
+uniform vec3 uFoot;
+void main(){
+    vec3 rd=direction(vUv);
+    float side=uHalf;
+    float plane=side>0.?SEA-2.6:SKYSEA+2.6;
+    float r=(plane-uEye.y)/rd.y;
+    float vanish=smoothstep(126.,291.,abs(uEye.y-plane));
+    vec3 w=uEye+rd*r;
+    vec2 a=w.xz;
+    float graze=abs(rd.y);
+    float distant=smoothstep(44.,467.,r);
+    float current=uTime*.37;
+    vec2 drift=vec2(.021,-.014)*current;
+    vec2 vv=texture(uVault,a*vec2(.007,.032)-drift*.36).gb-.5;
+    vec2 v=texture(uTex,(a+vv*.43)*vec2(.036,.172)+drift).gb-.5;
+    vec2 wave=v+.75*vv;
+    float glass=max(uVoid*.91,uQuiet*.82);
+    float swell=.5+.5*sin(dot(a,vec2(.13,.48))+.84*current+wave.y*2.);
+    vec2 w2=texture(uVault,a*vec2(.133,.479)+drift.yx+wave*.108).rg-.5;
+    wave+=w2*(1.-distant)*.53;
+    wave*=1.-.852*glass;
+    float lace=wave.x+.53*wave.y+.062*swell;
+    vec2 fromStep=a-uFoot.xz;
+    float radius=length(fromStep);
+    float wake=sin(radius*13.-uTime*6.4)*uStep*exp(-radius*.85)*smoothstep(.18,1.29,radius);
+    wave+=wake*fromStep/max(radius,.01);
+    vec2 ripple=wave*(.24+.09*swell);
+    vec3 normal=normalize(vec3(ripple.x,side,ripple.y));
+    vec3 reflected=reflect(rd,normal);
+    vec2 offset=vec2(dot(uRight,normal),dot(uUp,normal)-side*uUp.y);
+    offset.x-=side*uRight.y;
+    offset*=vec2(.126,.397)*mix(.28,1.,graze)*(.84-.48*distant);
+    offset+=vec2(.006,.031)*wave*mix(1.,.36,distant);
+    // The mirror only renders the water's footprint plus this overscan.
+    vec2 border=vec2(.089,.165);
+    vec2 lookup=clamp(vUv+clamp(offset,-border,border),.002,.998);
+    vec3 farColor=mix(uHorizon,uFog,.48);
+    vec3 reflectedSky=mix(farColor,skyTint(reflected),.81);
+    vec3 mirror=texture(uReflectionMap,lookup).rgb;
+    mirror=mix(reflectedSky,mirror,uHasMirror);
+    vec3 salt=vec3(.064,.132,.154)*(.78+.28*swell+.34*lace);
+    float surf=smoothstep(.36,.60,lace+.11*vv.x);
+    float grazing=pow(1.-graze,3.1);
+    float fresnel=mix(.246+.61*grazing,.886,glass);
+    salt*=1.-.81*glass;
+    vec3 c=mix(salt,mirror*vec3(.762,.866,.883),fresnel);
+    float cool=pow(max(0.,dot(reflected,uSun)),79.);
+    c+=uLight*(.104*cool+pow(cool,9.)*.259)*smoothstep(.29,.86,luma(mirror));
+    c+=vec3(.172,.226,.237)*surf*(1.-.68*distant);
+    c+=uLight*(.015*lace+.104*max(0.,wake));
+    float horizon=smoothstep(180.,1110.,r)*.69+smoothstep(535.,1900.,r)*.31;
+    vec3 dark=mix(c,mirror*vec3(.797,.876,.958),.69);
+    c=mix(c,dark,glass);
+    farColor=mix(farColor,vec3(.171,.217,.266),uVoid);
+    c=mix(c,farColor,horizon);
+    if(vanish>0.)c=mix(c,skyRadiance(rd),vanish);
+    color=vec4(c,1.);
+}

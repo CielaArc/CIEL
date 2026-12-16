@@ -1,0 +1,75 @@
+const tap=async sel=>{await p.locator(sel).first().tap();await wait(149)};
+const touchAct=act=>tap('[data-act="'+act+'"]:visible');
+const hit=key=>tap('[data-input="'+key+'"]');
+const hud=await evaljs('app.touch');assert(hud);
+await snap('71-touchHome');await touchAct('help');await waitScreen('guide');
+await p.waitForFunction(()=>$('guideArt').firstElementChild?.naturalWidth===1600);
+assert.equal(await evaljs('$("guideMoves").querySelector("kbd").textContent'),'左摇杆');
+await snap('72-touchHelp');
+await tap('[data-rehearse="1"]');assert.equal(await evaljs('app.guide.focus'),1);
+const box=await p.locator('#guideFrame').boundingBox(),finger=await ctx.newCDPSession(p);
+const swipe=(type,u)=>finger.send('Input.dispatchTouchEvent',{type,touchPoints:u?[{x:box.x+box.width*u,y:box.y+box.height*.61,id:1}]:[]});
+await swipe('touchStart',.82);await swipe('touchMove',.39);await swipe('touchMove',.2);await swipe('touchEnd');
+await p.waitForFunction(()=>app.guide.page===1&&$('guide').getAttribute('aria-busy')==='false');
+await snap('72b-touchLeap');
+for(let page of [1,2,3,4,5,6,7,0]){
+    if(page!==1)await touchAct('guide'+page);
+    await p.waitForFunction(i=>app.guide.page===i&&$('guide').getAttribute('aria-busy')==='false',page);
+    if(page===7){
+        await p.touchscreen.tap(box.x+box.width*1227/1600,box.y+box.height*.305);
+        assert.equal(await evaljs("$('traceSeal').getAttribute('transform')"),'translate(1227 305)');
+    }
+    const fault=await evaljs(`['guideBody','guideSpread','guideMoves','guidePages'].map(name=>{
+        const e=$(name);return [name,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]
+    }).filter(x=>x[1]>2||x[2]>2)`);
+    assert.deepEqual(fault,[],'touch guide '+page+' '+JSON.stringify(fault));
+}
+await touchAct('allKeys');await waitScreen('modal');await touchAct('back');await waitScreen('guide');
+await touchAct('back');await waitScreen('home');
+await touchAct('start');await waitScreen('cinema');await snap('73-touchPlate',1249);await touchAct('skip');await waitScreen('active');await snap('74-touchGame',621);
+const overlap=()=>evaljs(`(()=>{
+    let buttons=Array.from(document.querySelectorAll('#touch button,#stick')).filter(b=>b.offsetWidth).map(b=>[b.dataset.input||'stick',b.getBoundingClientRect()]),clips=[];
+    for(let i=0;i<buttons.length;i++){
+        let [id,r]=buttons[i];
+        for(let [other,o] of buttons.slice(i+1)){
+            let gap=Math.hypot(r.x+r.width*.5-o.x-o.width*.5,r.y+r.height*.5-o.y-o.height*.5)-(r.width+o.width)*.5;
+            if(gap<-.5)clips.push([id,other,gap]);
+        }
+    }
+    return clips
+})()`);
+assert.deepEqual(await overlap(),[]);
+await hit('lamp');assert(await evaljs('app.game.lamp'));await hit('lamp');
+const start=await p.locator('#stick').boundingBox(),dev=await ctx.newCDPSession(p);
+const touch=(type,points)=>dev.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+await touch('touchStart',[{x:start.x+54,y:start.y+54,id:1}]);
+await touch('touchMove',[{x:start.x+54,y:start.y+26,id:1}]);
+await p.waitForFunction(()=>app.game.player.p[2]<71.53);await touch('touchEnd',[]);await wait(309);
+console.log('near touch',await evaljs('app.game.near'));await tap('#interact');
+assert.equal(await evaljs('app.game.s.gear.length'),2);await hit('swap');await hit('scan');await snap('75-touchScan');
+await hit('bag');await waitScreen('journal');assert.equal(await evaljs('app.ui.tab'),0);await snap('76-touchBag');await touchAct('tab1');await snap('77-touchSkills');await touchAct('tab2');await snap('78-touchMap');await touchAct('tab3');await snap('79-touchNotes');
+await touchAct('dreambook');await snap('79b-touchDreams');
+await touchAct('seaPrelude');await touchAct('remember');await waitScreen('cinema');
+assert.equal(await evaljs('app.cine.id'),29);await touchAct('skip');await waitScreen('journal');
+await touchAct('rubbings');await touchAct('back');
+await waitScreen('active');await hit('pause');await snap('80-touchPause');await touchAct('settings');await snap('81-touchOptions');await touchAct('back');await touchAct('resume');
+await waitScreen('active');await hit('jump');await wait(110);assert(await evaljs('app.game.player.p[1]>.3'));
+console.log('Touch movement, items, bag, map, pause, jump passed.');
+await hit('pause');await touchAct('cross');
+await p.waitForFunction(()=>app.game.sea&&app.game.player.ground&&!app.game.travel);
+await snap('82-touchShore');
+assert.deepEqual(await overlap(),[]);
+await hit('turn');assert.equal(await evaljs('app.game.up'),-1);
+await hit('bag');await touchAct('tab2');await waitScreen('journal');await snap('83-touchSeaMap');
+// Gravity has turned but the body is still in the lower half of the city.
+assert.equal(await evaljs('app.ui.mapSelected[1]'),0);
+await touchAct('higher');assert.equal(await evaljs('app.ui.mapSelected[1]'),1);
+await touchAct('lower');await touchAct('mark');assert(await evaljs('!!app.game.activeMark'));
+await touchAct('back');await hit('pause');await touchAct('home');await touchAct('gallery');
+await p.waitForFunction(()=>app.prints?.drawn&&app.prints.t>.41);
+await snap('84-touchGallery');
+await touchAct('following');await touchAct('detailIn');
+assert.equal(await evaljs('app.prints.id'),31);
+assert(await evaljs('app.prints.scale>1'));
+await touchAct('skip');await waitScreen('home');
+console.log('Touch sea, reflection, chart, invert & gallery passed.');

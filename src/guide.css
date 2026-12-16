@@ -1,0 +1,164 @@
+/* The guide shares the frontispiece's intaglio ornaments. The eight cut
+   plates stay untrimmed, including on narrow and ultrawide displays. */
+#cineGuide{position:absolute;left:0;top:4.45vh;transform:translateY(-50%);height:3.2em;gap:.6em;color:#d2d6ce;letter-spacing:.14em;font-size:clamp(14px,1.06vw,25px)}
+#cineGuide:hover{color:var(--light)}
+#guide{--bronze:#dac7a3;--edge:clamp(12px,2.55vmin,48px);z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 68% 42%,#1c2a32 0,#101b24 33%,#080f16 70%,#04070b 100%);isolation:isolate;animation:appear .17s ease-out}
+#guide:before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--fibres) center/721px;opacity:.63;mix-blend-mode:soft-light;z-index:-1}
+#guide>.borderLeaf{--corner:clamp(58px,12.4vmin,215px);inset:var(--edge);border-color:#bcbba676}
+#guideBody{width:min(85vw,159vh,2420px);height:calc(100% - var(--edge)*2 - 7.3vh);min-height:0;display:grid;grid-template-rows:9.6% minmax(0,1fr) 9.6%}
+.guideBar,#guidePages{display:flex;align-items:center;gap:clamp(12px,2.15vw,56px)}
+.guideBar{padding-inline:1.1vw}
+.guideBar h2{display:flex;align-items:center;gap:.8em;font-size:clamp(19px,1.62vw,41px);letter-spacing:.23em;color:#e7e6dc;white-space:nowrap}
+.guideBar h2 .ic{width:1.97em;height:1.48em;stroke-width:1;opacity:.86;color:var(--bronze)}
+.guideBar button,#guidePages button{min-height:2.6em;gap:.73em;letter-spacing:.1em;font-size:clamp(15px,min(1.15vw,2.35vh),30px);white-space:nowrap;color:#cbd4d7}
+.guideBar button:hover,#guidePages button:hover{color:var(--light)}
+#guideExit .ic,#guidePages .ic{width:1.1em;height:1.1em;color:var(--bronze)}
+.guideRuler,#guidePages:after,#guidePages:before{content:"";flex:1;height:1px;background:linear-gradient(to right,transparent,#c8c4ae55 8%,#c8c4ae55 92%,transparent);position:relative}
+.guideRuler:before,.guideRuler:after{content:"";position:absolute;width:4px;height:4px;background:#d9ceb8a3;top:-1.5px;transform:rotate(45deg)}
+.guideRuler:before{left:2%}.guideRuler:after{right:2%}
+#guideSpread{min-height:0;display:grid;grid-template-columns:minmax(0,1.91fr) minmax(0,1fr);align-items:center;gap:min(4.6vw,8.4vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#ced1c33a transparent;overscroll-behavior:contain;touch-action:pan-y;padding:1.13em .76em}
+#guideSpread figure{min-width:0;width:min(100%,88vh);margin:0 auto;display:flex;flex-direction:column;align-items:center}
+#guideFrame{position:relative;isolation:isolate;width:100%;aspect-ratio:8/5;display:grid;place-items:center;background:#161d21;outline:1px solid #c4c4b9c7;box-shadow:0 0 0 4px #070d13,0 0 0 5px #c9c6b499,0 0 0 8px #0a1017,0 0 0 9px #9f998577,0 24px 67px #0105089c;touch-action:pan-y}
+#guideFrame:before{content:"";position:absolute;inset:-8px;pointer-events:none;border:1px dashed #c9bfa369}
+#guideFrame:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 1.6em #04060991;pointer-events:none}
+#guideArt,#guideArt img,#guideTrace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#guideArt{display:grid;place-items:center;color:var(--metal)}
+#guideArt img{display:block;filter:sepia(.115) contrast(1.04);animation:appear .21s ease-out}
+#guideTrace{fill:none;stroke:#ffe1a3;stroke-linecap:round;stroke-width:5;filter:drop-shadow(0 0 3px #130702) drop-shadow(0 0 6px #49230e);opacity:0}
+#guideTrace.show{opacity:1}
+#guideTrace.show #tracePath{animation:traceStroke .63s ease-out both;stroke-dasharray:1}
+#guideTrace.show #traceSeal{animation:stampInk .36s .25s ease-out both}
+#guideFull{position:absolute;right:0;bottom:0;width:2.75em;aspect-ratio:1;background:#06101ab3;color:#d9ded6;z-index:2}
+#guideFull:hover{color:#fff;background:#0a141d}
+#guideFull .ic{width:1.28em;height:1.28em}
+#guideLine{position:relative;font:clamp(15px,min(1.261vw,2.43vh),34px)/1.65 var(--serif);min-height:3.55em;display:grid;place-items:center;text-align:center;text-wrap:balance;letter-spacing:.095em;color:#dadcd4;margin-top:clamp(13px,2.16vh,36px)}
+#guideLine.explain{color:#f3dfbc}
+#guidePage{text-align:center;align-self:center;transform:translateY(-1.27vh)}
+#guideNumber{display:flex;white-space:nowrap;justify-content:center;align-items:center;gap:.96em;font:clamp(13px,min(1.02vw,2.1vh),25px)/1.45 var(--roman);text-transform:uppercase;letter-spacing:.21em;color:var(--bronze)}
+#guideNumber:before,#guideNumber:after{content:"";width:min(23%,5.3em);aspect-ratio:488/102;background:var(--ear) center/contain no-repeat;filter:sepia(.38)}
+#guideNumber:before{transform:scaleX(-1)}
+#guideTitle{margin-block:.19em .27em;color:#f2eee1;font:clamp(34px,min(3.38vw,6.48vh),88px)/1.37 var(--serif);letter-spacing:.34em;text-indent:.34em}
+#guidePage .guideRule{width:100%;height:1.69em;color:#d4caac;margin-bottom:clamp(8px,1.78vh,46px);stroke-width:1;opacity:.8}
+#guideMoves{display:grid}
+#guideMoves button{position:relative;display:grid;align-items:center;grid-template-columns:41% 1fr 3%;column-gap:4%;height:clamp(54px,8.41vh,156px);font-size:clamp(16px,min(1.271vw,2.59vh),33px);letter-spacing:.071em;border-bottom:1px solid #c4cbcb36}
+#guideMoves button:last-of-type{border:0}
+#guideMoves button:focus-visible{outline-offset:-1px}
+#guideMoves kbd{font-size:.921em;color:#eddcb8;border-color:#c8bda972;background:#0e171c91;box-shadow:inset 0 0 0 2px #091018,inset 0 0 0 3px #ddcfaa38;min-width:3em;width:fit-content;justify-self:center;height:2.14em;padding-inline:.75em}
+#guideMoves span{text-align:left;line-height:1.53}
+#guideMoves button i{position:absolute;right:3%;width:.41em;aspect-ratio:1;transform:rotate(45deg);border:1px solid #d1c8ac87}
+#guideMoves button:hover,#guideMoves .inked{background:linear-gradient(90deg,transparent 1%,#b8ae9021 40%,#b9ac8921 90%,transparent);color:var(--light)}
+#guideMoves .inked kbd{background:#decda9;color:#151719;box-shadow:inset 0 0 0 2px #11191d}
+#guideMoves .inked i{background:var(--bronze);box-shadow:0 0 .47em #e9c591}
+#guideMoves button:is(.holding,.pressed):after{content:"";position:absolute;bottom:0;left:0;height:2px;width:100%;background:#edd3a2;transform-origin:left}
+#guideMoves button.holding:after{animation:pressKey var(--hold) linear forwards}
+#guidePages{justify-content:center;padding-inline:1.1vw}
+#guidePages>[data-act="guidePrev"] .ic{transform:scaleX(-1)}
+#guideIndex{display:flex;align-items:center;gap:clamp(6px,1.03vw,27px)}
+#guideIndex button{width:clamp(36px,3.1vw,80px);isolation:isolate;font-family:var(--roman);text-indent:.09em;letter-spacing:.09em}
+#guideIndex [aria-current=page]{color:#fff0cd}
+#guideIndex [aria-current=page]:before{content:"";width:1.72em;aspect-ratio:1;position:absolute;transform:rotate(45deg);border:1px solid #dbccadb3;outline:1px solid #dbc8a558;outline-offset:3px;background:#c7aa6221;z-index:-1}
+#guide.expanded #guidePage,#guide.expanded #guideLine{display:none}
+#guide.expanded #guideSpread{grid-template-columns:1fr}
+#guide.expanded #guideFrame{width:min(100%,101vh)}
+#guide.expanded #guideSpread figure{width:100%}
+#guide.still *,#guide.still{animation:none!important;transition:none!important}
+@keyframes traceStroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stampInk{from{opacity:0}to{opacity:1}}
+@keyframes pressKey{from{scale:0 1}to{scale:1 1}}
+@media (max-width:1160px),(max-height:635px){
+ #guideBody{width:min(88vw,156vh)}
+ #guideSpread{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:4vw}
+ #guideMoves button{font-size:clamp(14px,1.46vw,17px);height:clamp(42px,8.53vh,70px)}
+ #guideMoves kbd{padding-inline:.53em}
+ #guideTitle{font-size:clamp(28px,4.3vw,41px)}
+ #guideLine{letter-spacing:.045em}
+}
+@media (max-aspect-ratio:1/1){
+ #cineGuide{top:5vh}
+ #cineGuide span{display:none}
+ #guideBody{width:86vw;height:calc(100% - var(--edge)*2 - 4.91vh);grid-template-rows:7% minmax(0,1fr) 7%}
+ #guide>.borderLeaf{--corner:8vw}
+ #guideSpread{grid-template-columns:minmax(0,1fr);gap:1vh;align-content:safe center;grid-template-rows:max-content max-content;padding:12px}
+ #guideSpread figure{width:min(100%,51.5vh);margin:auto}
+ #guideLine{margin-top:max(11px,1.5vh);font-size:clamp(14px,3.46vw,22px);letter-spacing:.03em}
+ #guidePage{transform:none;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;width:min(100%,61vh);margin:0 auto;row-gap:.65vh}
+ #guideNumber{gap:.53em;letter-spacing:.12em;white-space:nowrap;font-size:clamp(12px,2.8vw,19px)}
+ #guideNumber:before,#guideNumber:after{width:3.9vw}
+ #guideTitle{margin:0;font-size:clamp(24px,min(7vw,3.65vh),47px)}
+ #guidePage .guideRule{display:none}
+ #guideMoves{grid-column:1/-1;width:100%;border-top:1px solid var(--rule)}
+ #guideMoves button{height:clamp(42px,6.67vh,100px);font-size:clamp(15px,3.65vw,25px)}
+ #guideMoves kbd{height:2em}
+ .guideBar,#guidePages{padding:0;gap:1.6vw;justify-content:space-between}
+ .guideBar h2{font-size:clamp(16px,4.25vw,28px);letter-spacing:.12em}
+ .guideBar h2 .ic,.guideRuler,#guidePages:before,#guidePages:after{display:none}
+ .guideBar button,#guidePages button{font-size:clamp(14px,3.25vw,23px);gap:.1em;letter-spacing:.02em;min-height:max(39px,2.43em)}
+ #guidePages>button{width:2em}
+ #guidePages span{display:none}
+ #guideIndex{gap:.16vw;flex:1;justify-content:space-evenly}
+ #guideIndex button{width:12.3%;min-width:0;letter-spacing:0;text-indent:0}
+ #guideIndex [aria-current=page]:before{width:min(1.49em,4.65vw);outline-offset:1px}
+ #guidePages{gap:0}
+ #guide.expanded #guideSpread{display:flex}
+}
+@media (max-width:474px) and (orientation:portrait){
+ #guideBody{width:89.4vw}
+ .guideBar h2{font-size:16px;letter-spacing:.04em}
+ #guideExit .ic{display:none}
+ #guideSpread{padding-inline:11px}
+ #guide>.borderLeaf{--corner:7vw}
+}
+@media (max-width:409px) and (orientation:portrait){
+ #guidePages>button{display:none}
+ #guideIndex button{font-size:14px}
+}
+@media (max-width:368px) and (orientation:portrait){
+ .guideBar button,#guidePages button{font-size:13px}
+ #guideMoves button{font-size:14px}
+ #guideLine{font-size:13.5px}
+ .guideBar h2{font-size:15px}
+ #guideIndex [aria-current=page]:before{width:1.34em}
+}
+@media (max-height:540px) and (orientation:landscape),(min-aspect-ratio:1001/1000) and (max-width:760px){
+ #guide{--edge:8px}
+ #guide>.borderLeaf{--corner:8vmin}
+ #guideBody{width:min(91vw,189vh);height:calc(100% - 6.6vh);grid-template-rows:11.6% minmax(0,1fr) 12%}
+ #guideSpread{padding:10px;gap:4vw;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr)}
+ #guideSpread figure{width:min(100%,calc(114vh - 140px));margin:auto}
+ #guidePage{transform:none}
+ .guideBar h2{font-size:17px}
+ .guideBar button,#guidePages button{font-size:14px;min-height:32px;height:100%}
+ #guideNumber{font-size:12px}
+ #guideTitle{margin:0;font-size:24px;line-height:1.3}
+ #guideMoves button{height:clamp(37px,11.7vh,61px);font-size:14px;letter-spacing:0;grid-template-columns:44% 1fr 0%;column-gap:2%}
+ #guideMoves button i{display:none}
+ #guideMoves button kbd{font-size:13px;height:1.96em;padding-inline:.19em;letter-spacing:0}
+ #guidePage .guideRule{height:1em;margin:0}
+ #guideLine{font-size:13px;margin-top:12px;letter-spacing:.024em;min-height:3em;line-height:1.42}
+ #guideIndex [aria-current=page]:before{width:1.35em}
+ #guideIndex{gap:.63vw}
+ #guideIndex button{width:clamp(27px,5.98vw,49px);letter-spacing:0;text-indent:0}
+ #guideFull{width:2.3em}
+}
+@media (prefers-reduced-motion:reduce){#guide,#guide *{animation:none!important;transition:none!important}}
+
+@media (min-aspect-ratio:1001/1000) and (min-height:590px){
+ #panel:has(.helpGrid){padding-block:min(2.7vh,2.1em)}
+ #panel:has(.helpGrid) .panelTitle{padding-bottom:1.8vh;margin-bottom:1.6vh}
+ .helpGrid>div{padding-block:min(.46em,.83vh)}
+ #panel:has(.helpGrid) .panelButtons{margin-top:2.28vh}
+}
+@media (max-aspect-ratio:1/1) and (min-width:475px){
+ #guideMoves button{height:5.8vh;min-height:35px}
+ #guideLine{font-size:min(1.9vh,22px)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:625px){
+ #guideSpread figure{width:min(100%,45vh)}
+ #guideLine{font-size:13px}
+ #guideMoves button{height:37px}
+}
+@media (min-aspect-ratio:1001/1000) and (max-height:380px){
+ #guideMoves button{height:34px}
+ #guideMoves button kbd{font-size:12px}
+ #guideNumber{display:none}
+}

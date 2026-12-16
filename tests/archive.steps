@@ -1,0 +1,27 @@
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');await wait(390);
+const inserted=await evaljs(`(()=>{
+    let g=app.game;
+    const groups=960,n=groups*320,data=new Float32Array(n*4);
+    for(let k=0;k<groups;k++)for(let i=0;i<320;i++){
+        const j=(320*k+i)*4;
+        data[j]=(k+1)*810+(i%20-10)*1.621;
+        data[j+1]=-.71;data[j+2]=floor(i/20)*2.21;
+        data[j+3]=.542+(i%5)*.097;
+    }
+    g.history.append(data);g.store();return g.history.size;
+})()`);
+assert(inserted>300000);await p.waitForFunction(()=>!saveVault.active&&!!saveVault.id);
+console.log('Log pages moved to IndexedDB',await evaljs('[saveVault.pages.length,localStorage.getItem(SAVE_KEY).length]'));
+await evaljs("app.game.player.pitch=-.36");await wait(145);await key('x');await wait(571);
+const total=await evaljs("app.game.store();app.game.history.size");assert(total>inserted);
+await key('p');await click('home');await click('storage');
+let [download]=await Promise.all([p.waitForEvent('download'),click('export')]);
+await download.saveAs('build/large.json');await key('Escape');
+await p.reload();await waitScreen('home');await click('start');await waitScreen('active');await wait(360);
+assert.equal(await evaljs('app.game.history.size'),total);
+await key('p');await click('home');await click('new');await p.fill('#seedText','180003');await key('Enter');await waitScreen('cinema');await key('Space');await waitScreen('active');
+assert.equal(await evaljs('app.game.history.size'),0);
+await key('p');await click('home');await click('storage');await p.locator('#importFile').setInputFiles('build/large.json');await p.waitForSelector('[data-act="restore"]',{timeout:10000});await click('restore');await waitScreen('home');
+await p.waitForFunction(()=>!saveVault.active&&!!saveVault.id);await p.reload();await waitScreen('home');await click('start');await waitScreen('active');
+assert.equal(await evaljs('app.game.history.size'),total);
+console.log('Large JSON export, new world, IDB import, reload and local damage passed',total);

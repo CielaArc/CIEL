@@ -1,0 +1,87 @@
+// Run from both menu and live play. None of these demonstrations should
+// dispatch an in-world input, spend energy, alter the archive or advance film.
+const readyLeaf=async n=>p.waitForFunction(i=>app.screen==='guide'&&app.guide.page===i&&$('guide').getAttribute('aria-busy')==='false'&&$('guideArt').firstElementChild?.naturalWidth===1600&&$('guideArt').firstElementChild?.naturalHeight===1000,n);
+const fits=async label=>{
+    const layout=await evaljs(`(()=>{
+        let faults=[];
+        for(const q of ['#guideBody','#guideSpread','.guideBar','#guidePages','#guideMoves','#guideLine']){
+            const el=document.querySelector(q);
+            if(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)faults.push([q,el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight]);
+        }
+        for(const b of $('guide').querySelectorAll('button:not([hidden])')){
+            const r=b.getBoundingClientRect();
+            if(!r.width||!r.height)continue;
+            if(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)faults.push(['outside',b.innerText]);
+            if(!b.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)))faults.push(['covered',b.innerText]);
+        }
+        return faults;
+    })()`);
+    assert.deepEqual(layout,[],label+' '+JSON.stringify(layout));
+};
+await click('help');await readyLeaf(0);
+assert.equal(await evaljs('app.game'),null);
+for(let i=0;i<8;i++){
+    if(i){await key('ArrowRight');await readyLeaf(i)}
+    assert.equal(await evaljs('$("guideIndex").querySelector("[aria-current=page]").innerText'),['I','II','III','IV','V','VI','VII','VIII'][i]);
+    await fits('page '+i);
+    await snap('guide-'+i,260);
+    if(i===0){await key('w');assert.equal(await evaljs('app.guide.focus'),0)}
+    if(i===1){
+        await key('Space');assert.equal(await evaljs('app.guide.focus'),0);
+        await key('Space');assert.equal(await evaljs('app.guide.focus'),1);
+        await p.keyboard.down('Space');await p.waitForFunction(()=>app.guide.focus===2);await p.keyboard.up('Space');
+        await key('v');await snap('guide-tether',802);
+    }
+    if(i===2){await key('e');assert.equal(await evaljs('app.guide.focus'),1)}
+    if(i===3){await p.keyboard.down('b');await p.waitForFunction(()=>$('guideMoves').lastElementChild.classList.contains('pressed'));await snap('guide-repair',95);await p.keyboard.up('b')}
+    if(i===4){await key('g');assert.equal(await evaljs('app.guide.focus'),0)}
+    if(i===5){await key('r');assert.equal(await evaljs('app.guide.focus'),0)}
+    if(i===6){await key('Space');assert.equal(await evaljs('app.guide.focus'),2);await key('x');await snap('guide-heart',720)}
+    if(i===7){
+        await key('3');assert.equal(await evaljs("$('traceSeal').getAttribute('transform')"),'translate(1227 305)');
+        await key('1');assert.equal(await evaljs("$('traceSeal').getAttribute('transform')"),'translate(889 305)');
+        await key('e');await snap('guide-sun',720);
+    }
+    assert(await evaljs('$("guideTrace").classList.contains("show")'));
+}
+// The three versions of the seventh plate keep the actions at their drawn positions.
+const initialForm=await evaljs('app.o.form');
+for(const [form,caption,mark,side,suffix] of [[0,'空钟',[872,383],[539,345],'city'],[1,'溟冠',[873,436],[1137,355],'reef'],[2,'黑潮',[876,404],[683,419],'tide']]){
+    await p.evaluate(async form=>{app.o.form=form;await app.guide.show(6)},form);
+    await readyLeaf(6);
+    await key('x');
+    assert.equal(await evaljs("$('traceSeal').getAttribute('transform')"),'translate('+mark.join(' ')+')');
+    assert((await p.locator('#guideLine').innerText()).includes(caption));
+    assert((await p.locator('#guideArt img').getAttribute('alt')).includes(caption));
+    await fits(caption);
+    const frame=await p.locator('#guideFrame').boundingBox();
+    await p.mouse.click(frame.x+frame.width*side[0]/1600,frame.y+frame.height*side[1]/1000);
+    assert.equal(await evaljs("$('traceSeal').getAttribute('transform')"),'translate('+side.join(' ')+')');
+    await snap('guide-bell-'+suffix,708);
+}
+await p.evaluate(async form=>{app.o.form=form;await app.guide.show(7)},initialForm);
+await readyLeaf(7);
+await click('guideFull');assert(await evaljs('$("guide").classList.contains("expanded")'));await snap('guide-full');await key('Escape');
+await click('guideNext');await readyLeaf(0);await click('guidePrev');await readyLeaf(7);
+await click('allKeys');await waitScreen('modal');await snap('guide-keys');
+assert(await evaljs('document.querySelectorAll(".helpGrid>div").length>=16'));
+await key('Escape');await readyLeaf(7);await key('Escape');await waitScreen('home');
+await key('i');await readyLeaf(7);await click('guide0');await readyLeaf(0);
+await click('back');await waitScreen('home');
+await click('seaStart');await waitScreen('cinema');await p.waitForFunction(()=>app.cine.t>.27);
+await snap('guide-prologue',151);await click('help');await readyLeaf(0);
+const film=await evaljs('[app.cine.t,app.cine.id,app.cine.index]');
+await key('w');await click('guide3');await readyLeaf(3);await key('e');await wait(202);
+assert.deepEqual(await evaljs('[app.cine.t,app.cine.id,app.cine.index]'),film);
+await key('Escape');await waitScreen('cinema');await p.waitForFunction(t=>app.cine.t>t,film[0]);
+await click('skip');await waitScreen('active');await wait(180);await key('i');await readyLeaf(3);
+const world='[app.game.t,app.game.player.p.slice(),app.game.player.en,app.game.s.time,app.game.up,app.game.fire,app.game.keys.size,app.game.sea]';
+const here=await evaljs(world);
+for(let k of ['q','x','v','g','t','e','p','b','m','h','Space','Tab'])await key(k);
+await p.locator('#guideFrame').click({button:'left'});await click('guide1');await readyLeaf(1);
+await p.locator('#guideFrame').click({button:'right'});assert.equal(await evaljs('app.guide.focus'),3);
+assert.deepEqual(await evaljs(world),here);
+await key('i');await waitScreen('active');await p.waitForFunction(t=>app.game.t>t,here[0]);
+await key('p');await waitScreen('pause');await click('help');await readyLeaf(1);await click('back');await waitScreen('pause');
+assert(await evaljs('!$("guideArt").childElementCount'));
+console.log('Eight illustrated leaves, keys, gestures, prologue, play state and pause return passed.');

@@ -1,0 +1,18 @@
+await click('help');await snap('65-guide');await key('Escape');await click('start');await waitScreen('cinema');
+let plates=new Set();
+for(let i=0;i<4;i++){
+    await p.waitForFunction(i=>app.cine.index===i&&app.cine.t>1.41,i,{timeout:12000});
+    let info=await evaljs('[app.cine.id,app.cine.t,app.sound.ctx.state,$("cineline").textContent]');
+    console.log('unskipped',info);plates.add(info[0]);await snap('66-plate'+i,377);
+}
+assert.equal(plates.size,4);
+await p.waitForFunction(()=>app.screen==='active',null,{timeout:11000});await snap('67-endIntro',511);
+await p.mouse.click(556,360);await wait(388);
+console.log('intro',await evaljs('[document.pointerLockElement===app.canvas,app.fallback,app.game.t]'));
+await key('p');await waitScreen('pause');await click('help');await snap('68-pausehelp');await click('prologue');
+await waitScreen('cinema');await key('e');await wait(410);assert.equal(await evaljs('app.cine.index'),1);
+await key('Space');await waitScreen('pause');await key('p');await waitScreen('active');await key('p');await click('home');await waitScreen('home');
+assert(await evaljs('app.saved.intro&&checkSave(app.saved)'));
+await click('mute');assert(await evaljs('app.sound.muted'));await click('mute');
+assert(await evaljs('!app.sound.muted'));await click('full');await wait(232);await click('full');
+console.log('Natural intro, pause, sound and full-screen controls passed.');

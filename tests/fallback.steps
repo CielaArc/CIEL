@@ -1,0 +1,10 @@
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');
+await wait(215);await snap('69-nolock');assert(await evaljs('app.fallback&&!document.pointerLockElement'));
+await p.mouse.move(570,377);await p.mouse.down({button:'middle'});await p.mouse.move(607,533,{steps:9});await p.mouse.up({button:'middle'});await wait(163);
+assert(await evaljs('app.game.player.pitch<0&&app.game.player.yaw>.03'));
+await key('x');await wait(785);assert(await evaljs('W.damageCount()>0'));
+await p.keyboard.down('ArrowUp');await wait(491);await p.keyboard.up('ArrowUp');
+assert(await evaljs('app.game.player.pitch>.33'));
+await p.keyboard.down('v');await wait(442);await p.keyboard.up('v');assert(await evaljs('app.game.flags.has("hook")'));
+await key('Escape');await waitScreen('pause');await key('p');await waitScreen('active');
+console.log('Mouse fallback, quick tap, keyboard movement, cast, tether and pause passed.');

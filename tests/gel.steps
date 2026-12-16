@@ -1,0 +1,58 @@
+// Exercise the actual settings and reload the single-file game in an isolated profile.
+await click('settings');
+const form=p.locator('#set-form');
+assert.equal(await form.inputValue(),'2');
+await snap('sea-settings',100);
+await form.selectOption("0");assert.equal(await evaljs('app.o.form'),0);
+await p.reload();await waitScreen('home');await p.waitForFunction(()=>$('loading').hidden);
+assert.equal(await evaljs('app.o.form'),0);
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');
+await p.evaluate(()=>{
+    const g=app.game;
+    g.tick=()=>{};
+    g.player.p=[0,.05,21];g.player.pitch=.351;g.player.yaw=0;
+    g.ringBell();
+    for(let i=0;i<232;i++)CityGame.prototype.tick.call(g,1/90);
+    g.opts.autoResolution=false;g.opts.resolution=1;
+});
+await p.waitForFunction(()=>$('keeperName').textContent.includes('空钟'));
+await snap('same-clock-city');
+assert.match(await p.locator('#keeperName').innerText(),/空钟/);
+const before=await evaljs('[app.game.t,app.game.boss.hp,app.game.boss.clock]');
+await key('p');await waitScreen('pause');await click('settings');
+await form.selectOption("2");await click('back');await waitScreen('pause');
+await click('resume');await waitScreen('active');
+await p.waitForFunction(()=>$('keeperName').textContent.includes('黑潮'));
+await snap('same-clock-gel');
+assert.deepEqual(await evaljs('[app.game.t,app.game.boss.hp,app.game.boss.clock]'),before);
+assert.match(await p.locator('#keeperName').innerText(),/黑潮/);
+assert(await evaljs('app.renderer.gels.some(q=>q.a===app.game.boss)'));
+const report=await p.evaluate(async()=>{
+    const start=app.renderer.frame;
+    const t0=performance.now();
+    while(app.renderer.frame-start<45)await new Promise(requestAnimationFrame);
+    return {ms:(performance.now()-t0)/45,window:[innerWidth,innerHeight],quality:app.o.quality};
+});
+console.log('Mean steady frame after switching',report);
+for(const q of [0,1,2]){
+    await p.evaluate(q=>{app.o.quality=q;app.o.resolution=q===1?.8:1},q);
+    await p.waitForFunction(q=>app.renderer.quality===q,q);
+    await snap('gel-quality-'+q,145);
+    assert(await evaljs('app.renderer.gels.length>0'));
+    assert.equal(await evaljs('!!app.renderer.backdrop'),q>0);
+    assert.equal(await evaljs('app.renderer.gl.getError()'),0);
+}
+await p.evaluate(()=>{
+    const g=app.game,a=g.boss;
+    const t=foeHit(g.eye,g.dir,a,.077,g.t,g.eye,GEL_FORM);
+    if(!Number.isFinite(t))throw Error('Missing visible gel');
+    const point=plus(g.eye,g.dir,t);
+    g.strike(a,17,0,false,true,point);
+    const hit=rotate(gelPose(a,g.eye,g.t).rotation,a.contact.p);
+    if(dist(plus(a.pos,hit,a.radius),point)>1e-4)throw Error('Contact drift');
+    for(let n=0;n<9;n++)CityGame.prototype.tick.call(g,1/90);
+});
+await snap('gel-impact',200);
+await key('p');await waitScreen('pause');await click('home');await waitScreen('home');
+await p.reload();await waitScreen('home');
+assert(await evaljs('app.o.form===2 && !!app.saved'));

@@ -1,0 +1,47 @@
+// Spawn on the harbour and take the real terminal. Rendering at fixed stations
+// along the walk uses the simulation ticks so even a slow browser runs every step.
+await click('seaStart');await waitScreen('cinema');await key('Space');await waitScreen('active');
+await evaljs(`(()=>{
+    const g=app.game;
+    g.transit([-2,0,1],pierOf([-2,0,1]),'衔尾廊');
+})()`);
+const landed=()=>p.waitForFunction(()=>!app.game.travel&&app.game.player.ground);
+await landed();await snap('r01-landing',650);await key('m');await waitScreen('journal');
+await snap('r02-chart');await key('Tab');await waitScreen('active');
+await p.keyboard.down('Shift');await p.keyboard.down('w');
+await p.waitForFunction(()=>app.game.player.p[2]<442.46);
+await p.keyboard.up('w');await p.keyboard.up('Shift');
+await snap('r03-arch');assert.equal(await evaljs('app.game.near.kind'),'belt');
+await key('e');await landed();await p.waitForFunction(()=>!!app.game.ribbon);
+await snap('r04-first');await evaljs("app.game.player.pitch=.063");
+const goTo=async(degrees)=>{
+    const result=await evaljs(`(()=>{
+        const g=app.game;g.press('KeyW');g.press('ShiftLeft');
+        for(let i=0;i<4620&&g.ribbon&&g.ribbon.a/DEG<${degrees}-.49;i++)g.tick(1/90);
+        g.release('KeyW');g.release('ShiftLeft');return g.ribbon?.a/DEG;
+    })()`);
+    assert(result>degrees-.7&&result<degrees+.4,'Walked off at '+degrees+' / '+result);
+    await wait(224);
+};
+await goTo(67);await snap('r05-curve');
+await goTo(135);await snap('r06-falling');
+await goTo(178.4);await snap('r07-life');
+assert.equal(await evaljs('app.game.near?.type'),10);await key('e');await waitScreen('cinema');
+for(let j=0;j<3;j++){
+    await p.waitForFunction(n=>app.cine.index===n&&app.cine.t>.18,j);
+    if(j===2){await snap('r08-soles',1150);assert.equal(await evaljs('app.cine.id'),38)}
+    await key('e');
+}
+await waitScreen('active');await key('Tab');await click('tab3');await click('dreambook');await click('dream10');
+assert.equal(await evaljs('app.ui.preview'),38);await snap('r09-memory');
+await key('Tab');await waitScreen('active');
+await goTo(221);await snap('r10-reverse');await key('p');await click('home');await waitScreen('home');
+await p.reload();await waitScreen('home');await p.waitForFunction(()=>$('loading').hidden);
+await click('start');await waitScreen('active');
+assert(await evaljs('app.game.ribbon&&app.game.flags.has("dream10")'));
+await goTo(318);await snap('r11-above');await goTo(358.6);
+await snap('r12-far');assert.equal(await evaljs('app.game.near?.cell[1]'),1);
+await key('e');await landed();await p.waitForFunction(()=>app.game.cell[1]===1&&!app.game.ribbon);
+await snap('r13-upper');
+await key('g');await snap('r14-drop',1037);
+console.log('Reached the other shore after one half twist, with reload and dream 11.');

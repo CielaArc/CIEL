@@ -1,0 +1,18 @@
+await click('settings');await p.locator('#set-peace').check();await click('back');
+await click('start');await waitScreen('cinema');await key('Space');await waitScreen('active');
+await wait(480);await evaljs('app.game.player.pitch=-.115');await wait(280);
+let standing=await evaljs('app.game.aimPoint');console.log('First impact surface',standing);
+await snap('55-whole');await key('q');await snap('56-break',350);
+console.log('Particles',await evaljs('[app.game.chips.length,app.game.sediment.length,W.damageCount()]'));
+await snap('57-dustfall',418);await snap('58-clear',1810);
+assert(await evaljs('W.damageCount()>0'));
+await p.keyboard.down('b');await snap('59-repair',410);await wait(835);await p.keyboard.up('b');
+console.log('after mend',await evaljs('[W.damageCount(),app.game.aimPoint,app.game.history.size]'));
+assert(await evaljs('W.damageCount()===0'));await snap('60-fixed',390);
+await evaljs('app.game.s.gear=RELICS.map((v,i)=>i);app.game.equip(4);app.game.player.yaw=.268;app.game.player.pitch=.339');
+await wait(553);await p.keyboard.down('x');await snap('61-flying',813);await snap('62-rubble',544);await wait(3343);
+await p.keyboard.up('x');await wait(145);
+assert(await evaljs('W.damageCount()>0&&app.running&&app.renderer.gl.getError()===0&&app.game.chips.length>0'));
+console.log('Performance after sustained break',await evaljs('[app.fps,app.renderer.w,app.renderer.h,app.game.chips.length,W.damageCount(),W.capacityErrors()]'));
+await key('Tab');await snap('63-fullset');await click('gear21');await snap('64-gallery');
+await click('equip');await key('Tab');await waitScreen('active');assert.equal(await evaljs('app.game.activeId'),21);

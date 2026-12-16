@@ -1,0 +1,36 @@
+// Real collision steps on each of the two surviving trains of stairs.
+await click('seaStart');await waitScreen('cinema');await key('Space');await waitScreen('active');
+for(const [z,steps,n] of [[-1,[[0,138],[10,138],[10,76],[0,76]],8],[1,[[0,67],[-24,67],[-24,12]],9]]){
+    await evaljs(`app.game.transit([0,0,${z}],pierOf([0,0,${z}]),' ')`);
+    await p.waitForFunction(z=>app.game.cell[2]===z&&!app.game.travel&&app.game.player.ground,z);
+    await snap('rail'+n+'-arrival');
+    for(const [x,l] of steps){
+        const pt=await evaljs(`(()=>{
+            const g=app.game,p=g.player,target=[${x},0,${324*z+l}];
+            g.press('KeyW');
+            for(let i=0;i<2210;i++){
+                let dx=target[0]-p.p[0],dz=target[2]-p.p[2];
+                if(hypot(dx,dz)<.475)break;
+                p.yaw=atan2(dx,-dz);g.tick(1/90);
+            }
+            g.release('KeyW');p.yaw=0;p.pitch=.238;
+            for(let j=0;j<35;j++)g.tick(1/90);
+            return p.p;
+        })()`);
+        assert(Math.hypot(pt[0]-x,pt[2]-324*z-l)<.78,'Stuck at '+pt);
+        if(x&&l===steps[1][1])await snap('rail'+n+'-stairs');
+    }
+    await evaljs('app.game.player.yaw='+(n===9?.382:.02));
+    await snap('rail'+n+'-deck',540);
+    assert.equal(await evaljs('app.game.near?.type'),n);
+    await key('e');await waitScreen('cinema');await p.waitForFunction(()=>app.cine.t>1.3);
+    assert.equal(await evaljs('app.cine.id'),28+n);
+    await snap('rail'+n+'-etching');
+    for(const id of n===8?[50,51]:[52,53]){
+        await key('e');
+        await p.waitForFunction(id=>app.cine.id===id&&app.cine.t>.6,id);
+    }
+    await key('Space');await waitScreen('active');
+}
+assert(await evaljs('app.game.flags.has("dream8")&&app.game.flags.has("dream9")'));
+console.log('Rail and harbour platforms reached from the docks.');

@@ -1,0 +1,66 @@
+.panelCover:has(#canto){width:min(94vw,76em);padding:.57em;border:1px solid #ba9f6f;background:#251e19}
+.panelCover:has(#canto)>.borderLeaf{display:none}
+.panelSheet:has(#canto) .corner{top:.72em;right:.74em;background:none;color:#3e3023;box-shadow:none}
+.panelCover #panel:has(#canto){padding:0;max-height:92vh;scrollbar-color:#9d7853 #e3d3b7}
+#canto{display:grid;grid-template-columns:39% 61%;background:#ebe0c8;color:#302319;line-height:1.7;position:relative}
+#canto:after{content:"";position:absolute;inset:0;background:var(--fibres) center/474px;opacity:.22;mix-blend-mode:multiply;pointer-events:none}
+#canto aside{display:flex;position:relative;flex-flow:column;align-items:center;justify-content:flex-end;padding:2.6em 0;color:#fff1ce;letter-spacing:.21em;font:.93em var(--roman);background:linear-gradient(0deg,#191208f2,transparent 38%),var(--ill) center 46%/cover}
+#canto.folio0{--ill:url('@asset(ink-canto0.webp)')}
+#canto.folio1{--ill:url('@asset(ink-canto1.webp)')}
+#canto.folio2{--ill:url('@asset(ink-canto2.webp)')}
+#canto aside:after{content:"";position:absolute;inset:.91em;border:3px double #ecdbb789}
+#canto aside strong{font-size:2.51em;letter-spacing:.16em;font-weight:500}
+#canto aside svg{position:absolute;top:8%;width:83%;fill:none;stroke:#493322;stroke-width:.76;filter:drop-shadow(0 5px 6px #24160b4a)}
+#canto aside text{fill:#392412;stroke:none;font:600 13px var(--roman);letter-spacing:0;text-anchor:middle}
+#canto section{padding:2.61em 3.18em 2.52em;background:linear-gradient(90deg,#5e422e3b,transparent 4%,transparent 95%,#7e56340a)}
+#canto header{text-align:center;font-size:1.01em;letter-spacing:.14em;color:#84462e}
+#canto h2{font:600 2.46em/1.5 var(--serif);letter-spacing:.22em;text-align:center;margin:.17em 0 .41em;padding-bottom:.29em;border-bottom:3px double #5f402c77}
+#canto p{margin:.5em 0 .72em;font-size:1.15em}
+#canto ol{display:grid;grid-template-columns:repeat(2,1fr);gap:.15em 1.2em;padding-left:1.38em;font-size:1.02em;margin:.6em 0}
+#canto li::marker{font-family:var(--roman)}
+#canto ol.teeth{grid-template-columns:1fr}
+#canto li.copied{opacity:.55}
+#canto li.inFocus{color:#992e11;text-decoration:underline;text-underline-offset:.27em}
+.cantoTray{display:flex;align-items:center;justify-content:center;gap:.52em;margin:1.24em 0;position:relative;isolation:isolate}
+.cantoTray:before{content:"";border-bottom:1px solid #81543578;position:absolute;width:96%;z-index:-1}
+.cantoTray i{display:grid;place-items:center;width:2.19em;height:2.19em;font:1.18em var(--roman);border-radius:50%;border:1px solid #947456;background:#ebdfc7}
+.cantoTray .active{outline:1px solid #994c2d;outline-offset:2px}
+.cantoTray i:not(:empty){color:#f3e1c2;background:#583b28}
+.cantoTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.53em}
+#canto button{color:#382619;border:1px solid #77583580;min-height:3.08em;font-size:1.07em;line-height:1.4;background:#fff9ed42;touch-action:pan-y}
+#canto button small{font:1em var(--roman);padding-right:.49em;color:#91472b}
+#canto button[aria-pressed=true]{background:#cdb99866;color:#785e4a}
+#canto button b{position:absolute;right:.16em;top:.04em;font:.69em var(--roman);color:#873716}
+#canto button:hover,#canto button:focus-visible{border-color:#612716;background:#91623d21;outline:1px solid #743a23}
+#canto .proof{font-size:1em;color:#85432b;text-align:center;margin:.94em 0}
+#canto .scholium{font-size:1.04em;border-top:1px dotted #775838;padding-top:.64em}
+#canto footer{display:grid;grid-template-columns:repeat(3,1fr) 1.56fr;gap:.52em}
+#canto footer button{min-height:2.78em;letter-spacing:.13em}
+#canto footer button:last-child{background:#66351f;color:#f3e7c8;outline:1px solid #fbe2c57a;outline-offset:-4px}
+@media(max-width:930px){
+ #canto{grid-template-columns:31% 69%}
+ #canto section{padding:2.11em 1.36em 1.61em}
+ #canto aside{font-size:.73em}
+}
+@media(max-width:690px){
+ #canto{display:block}
+ #canto aside{height:clamp(6em,17vh,16em);background-position:center 57%;padding:1.3em}
+ #canto aside strong{font-size:1.66em}
+ #canto aside svg{width:auto;height:79%;left:6%;top:11%}
+ #canto aside:has(svg){padding-left:26%}
+ #canto section{padding:1.06em .88em}
+ #canto h2{font-size:1.78em;margin:.12em 0 .21em}
+ #canto p,#canto ol{font-size:1em}
+ #canto ol{grid-template-columns:1fr;gap:0;line-height:1.5}
+ .cantoTray{gap:.41em;margin:.78em 0;font-size:.82em}
+ .cantoTiles{gap:.36em}
+ #canto button{font-size:.94em;min-height:3.32em}
+ #canto button small{font-size:.84em;padding-right:.25em}
+ #canto .proof{margin:.59em 0;font-size:.92em}
+ .panelSheet:has(#canto) .corner{background:#f2e2c7;border-radius:50%}
+}
+@media(max-height:550px) and (min-width:691px){
+ #canto section{font-size:.83em;padding:1.2em 2.09em}
+ #canto h2{font-size:1.59em;margin:.14em}
+ #canto .proof,.cantoTray{margin:.47em 0}
+}

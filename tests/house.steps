@@ -1,0 +1,54 @@
+// The path begins on the forest side of the wall. From there the regular
+// controls must suffice to expose, enter, remember and return to the house.
+await click('seaStart');await waitScreen('cinema');await key('Space');
+await waitScreen('active');
+await evaljs(`(()=>{
+  let g=app.game,p=g.player;
+  p.p=[324,TIDE_ZERO+.14,-40];p.v=[0,0,0];p.pitch=-.042;p.yaw=0;
+  g.history.stream(g.s.seed,p.p,g.opts.quality);g.g.dirty=true;g.repopulate(true);
+})()`);
+await p.waitForFunction(()=>app.game.garden>.85&&app.game.player.ground);
+await snap('h01-seal');
+await key('x');
+await p.waitForFunction(()=>W.damageCount()&&app.game.aimPoint?.t>15);
+await snap('h02-break',470);
+await p.keyboard.down('w');await p.waitForFunction(()=>app.game.player.p[2]<-54);await snap('h03-hall',22);
+await p.waitForFunction(()=>app.game.player.p[2]<-65.4);await p.keyboard.up('w');
+await wait(275);
+console.log('House',await evaljs('[app.game.player.p, app.game.inHouse,app.game.near,app.game.wakeAge]'));
+assert(await evaljs('app.game.inHouse&&app.game.near?.type===7&&app.game.wakeAge===-1'));
+await snap('h04-red');await key('e');await waitScreen('cinema');
+for(let n=0;n<5;n++){
+    await p.waitForFunction(n=>app.cine.index===n&&app.cine.t>.25,n);
+    assert.equal(await evaljs('app.cine.id'),[14,48,34,49,35][n]);
+    if(n===4){await snap('h05-plate',1145);assert.equal(await evaljs('app.cine.id'),35)}
+    await key('e');
+}
+await waitScreen('active');
+await p.waitForFunction(()=>app.game.wakeAge>1.3);
+await key('h');
+await evaljs('app.game.player.pitch=.36;app.game.player.yaw=.09');
+await snap('h06-awake',526);await evaljs('app.game.player.pitch=1.21');
+await snap('h07-roots',1153);await key('h');
+await key('Tab');await click('tab3');await click('dreambook');await snap('h08-book');
+assert.equal(await p.locator('.dreams button:enabled').count(),1);
+assert(await evaljs('app.ui.preview===35'));
+await click('seaPrelude');await click('remember');await waitScreen('cinema');
+assert.equal(await evaljs('app.cine.id'),29);
+await key('Space');await waitScreen('journal');
+await click('deepPrelude');await click('remember');await waitScreen('cinema');assert.equal(await evaljs('app.cine.id'),0);
+await click('skip');await waitScreen('journal');
+await click('dream7');await click('gallery');await waitScreen('cinema');
+await p.waitForFunction(()=>app.prints.drawn&&app.prints.id===35);await key('Escape');
+await waitScreen('journal');const snapshot=await evaljs('JSON.stringify(app.game.state())');
+await click('remember');await waitScreen('cinema');assert.equal(await evaljs('app.cine.id'),14);
+await key('Space');await waitScreen('journal');assert.equal(await evaljs('JSON.stringify(app.game.state())'),snapshot);
+await click('rubbings');await key('Tab');await waitScreen('active');
+await key('p');await click('home');await waitScreen('home');await p.reload();await waitScreen('home');
+await p.waitForFunction(()=>$('loading').hidden);
+await click('start');await waitScreen('active');await p.waitForFunction(()=>app.game.player.ground);
+assert(await evaljs(`app.game.wakeAge===30&&app.game.inHouse&&W.damageCount()>0&&app.game.flags.has("dream7")`));
+await evaljs('app.game.player.pitch=.15;app.game.player.yaw=0');await snap('h09-return');
+await key('Tab');await click('tab3');await click('dreambook');await click('dream7');await snap('h10-saved');
+await key('Tab');await waitScreen('active');
+console.log('The wall opens, wakes, survives replay, gallery and reload.');
